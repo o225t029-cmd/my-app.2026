@@ -3,6 +3,9 @@ const dateInput = document.getElementById('date-input');
 const addButton = document.getElementById('add-button');
 const taskList = document.getElementById('task-list');
 const dogComment = document.getElementById('dog-comment');
+const gaugeFill = document.getElementById('gauge-fill');
+const dogImage = document.getElementById('dog-image');
+const rewardBone = document.getElementById('reward-bone');
 
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
 
@@ -12,13 +15,40 @@ const dogMessages = {
     complete: ["すごい！天才！お疲れ様だワン！", "やったワン！ボクも嬉しいワン！", "ひとつ片付いたね！この調子だワン！"],
     delete: ["整理整頓だね！スッキリしたワン！", "お掃除完了！次に行こうワン！"],
     empty: ["今はタスクがないよ。ゆっくり休むのも大事だワン！", "何をする？決まったら教えてワン！"],
-    overdue: ["これ、期限が過ぎてるみたい...。無理せず頑張ろうワン！", "ちょっと遅れちゃったかな？ボクがついてるワン！"]
+    overdue: ["これ、期限が過ぎてるみたい...。無理せず頑張ろうワン！", "ちょっと遅れちゃったかな？ボクがついてるワン！"],
+    reward: ["わーい！おやつだ！骨だ！大好きだワン！", "がんばったご褒美だね！モグモグ...おいしいワン！", "最高だワン！次もがんばっちゃうワン！"],
+    nearReward: ["あと少しでおやつだ...！クンクン、いい匂いがするワン！", "もう少しで目標達成だね！ワクワクするワン！"]
 };
 
 function updateDogComment(type) {
     const messages = dogMessages[type];
     const randomIndex = Math.floor(Math.random() * messages.length);
     dogComment.innerText = messages[randomIndex];
+}
+
+function updateProgress() {
+    if (tasks.length === 0) {
+        gaugeFill.style.width = '0%';
+        dogImage.classList.remove('happy');
+        rewardBone.classList.remove('show');
+        return;
+    }
+
+    const completedCount = tasks.filter(t => t.completed).length;
+    const progress = (completedCount / tasks.length) * 100;
+    gaugeFill.style.width = `${progress}%`;
+
+    if (progress === 100) {
+        dogImage.classList.add('happy');
+        rewardBone.classList.add('show');
+        updateDogComment('reward');
+    } else {
+        dogImage.classList.remove('happy');
+        rewardBone.classList.remove('show');
+        if (progress >= 70) {
+            updateDogComment('nearReward');
+        }
+    }
 }
 
 function saveTasks() {
@@ -51,6 +81,7 @@ function renderTasks() {
         taskList.appendChild(li);
     });
 
+    updateProgress();
     if (tasks.length === 0) {
         updateDogComment('empty');
     }
