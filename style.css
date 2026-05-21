@@ -142,7 +142,57 @@ header h1 {
     border-radius: 6px;
     transition: width 0.5s ease-out;
 }
+
+/* Filter Controls */
+.filter-controls {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#search-input {
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#search-input:focus {
+    border-color: #ffb7c5;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.filter-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: #f0f0f0;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #888;
+}
+
+.filter-btn.active {
+    background: #ffb7c5;
+    color: white;
+    font-weight: bold;
+}
+
+.filter-btn:hover:not(.active) {
+    background: #e0e0e0;
+}
+
 .input-area {
+
     display: flex;
     flex-direction: column;
     gap: 10px;

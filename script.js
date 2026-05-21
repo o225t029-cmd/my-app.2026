@@ -6,8 +6,12 @@ const dogComment = document.getElementById('dog-comment');
 const gaugeFill = document.getElementById('gauge-fill');
 const dogImage = document.getElementById('dog-image');
 const rewardBone = document.getElementById('reward-bone');
+const searchInput = document.getElementById('search-input');
+const filterBtns = document.querySelectorAll('.filter-btn');
 
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+let currentFilter = 'all';
+let searchQuery = '';
 
 // 犬のセリフ集
 const dogMessages = {
@@ -59,7 +63,17 @@ function renderTasks() {
     taskList.innerHTML = '';
     const today = new Date().toISOString().split('T')[0];
 
-    tasks.forEach((task, index) => {
+    // フィルタリングと検索の適用
+    let filteredTasks = tasks.filter(task => {
+        if (currentFilter === 'active') return !task.completed;
+        if (currentFilter === 'completed') return task.completed;
+        return true;
+    }).filter(task => {
+        return task.text.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+
+    filteredTasks.forEach((task) => {
+        const originalIndex = tasks.indexOf(task);
         const li = document.createElement('li');
         li.className = `task-item ${task.completed ? 'completed' : ''}`;
         
@@ -74,8 +88,8 @@ function renderTasks() {
                 <span class="task-date">${task.date || '期限なし'}</span>
             </div>
             <div class="task-actions">
-                <button class="complete-btn" onclick="toggleTask(${index})">${task.completed ? '🔄' : '✅'}</button>
-                <button class="delete-btn" onclick="deleteTask(${index})">🗑️</button>
+                <button class="complete-btn" onclick="toggleTask(${originalIndex})">${task.completed ? '🔄' : '✅'}</button>
+                <button class="delete-btn" onclick="deleteTask(${originalIndex})">🗑️</button>
             </div>
         `;
         taskList.appendChild(li);
@@ -129,14 +143,26 @@ window.deleteTask = function(index) {
 
 addButton.addEventListener('click', addTask);
 
-// Enterキーでも追加できるように
+searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderTasks();
+});
+
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTasks();
+    });
+});
+
 taskInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
         addTask();
     }
 });
 
-// 初期表示
 renderTasks();
 if (tasks.some(t => t.date && t.date < new Date().toISOString().split('T')[0] && !t.completed)) {
     updateDogComment('overdue');
